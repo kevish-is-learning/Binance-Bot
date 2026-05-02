@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Binance Futures Testnet &mdash; Trading Bot</title>
+            <style>
+/* From extension vscode.github */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.vscode-dark img[src$=\#gh-light-mode-only],
+.vscode-light img[src$=\#gh-dark-mode-only],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[src$=\#gh-light-mode-only],
+.vscode-high-contrast-light img[src$=\#gh-dark-mode-only] {
+	display: none;
+}
+
+</style>
+            
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/markdown.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+<style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        </style>
+        <style>
+.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item-checkbox {
+    margin-left: -20px;
+    vertical-align: middle;
+    pointer-events: none;
+}
+</style>
+<style>
+:root {
+  --color-note: #0969da;
+  --color-tip: #1a7f37;
+  --color-warning: #9a6700;
+  --color-severe: #bc4c00;
+  --color-caution: #d1242f;
+  --color-important: #8250df;
+}
+
+</style>
+<style>
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-note: #2f81f7;
+    --color-tip: #3fb950;
+    --color-warning: #d29922;
+    --color-severe: #db6d28;
+    --color-caution: #f85149;
+    --color-important: #a371f7;
+  }
+}
+
+</style>
+<style>
+.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid #888;
+}
+
+.markdown-alert>:first-child {
+  margin-top: 0
+}
+
+.markdown-alert>:last-child {
+  margin-bottom: 0
+}
+
+.markdown-alert .markdown-alert-title {
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  line-height: 1
+}
+
+.markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+.markdown-alert.markdown-alert-note {
+  border-left-color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-note .markdown-alert-title {
+  color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-important {
+  border-left-color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-important .markdown-alert-title {
+  color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-warning {
+  border-left-color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-warning .markdown-alert-title {
+  color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-tip {
+  border-left-color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-tip .markdown-alert-title {
+  color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-caution {
+  border-left-color: var(--color-caution);
+}
+
+.markdown-alert.markdown-alert-caution .markdown-alert-title {
+  color: var(--color-caution);
+}
+
+</style>
+        
+        </head>
+        <body class="vscode-body vscode-light">
+            <h1 id="binance-futures-testnet--trading-bot">Binance Futures Testnet — Trading Bot</h1>
+<p>A lightweight Python CLI application that places <strong>Market</strong>, <strong>Limit</strong>, and <strong>Stop</strong> orders on the <a href="https://testnet.binancefuture.com">Binance Futures Testnet (USDT-M)</a>.</p>
+<hr>
+<h2 id="features">Features</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Order types</strong></td>
+<td>Market · Limit · Stop <em>(bonus)</em></td>
+</tr>
+<tr>
+<td><strong>Sides</strong></td>
+<td>BUY / SELL</td>
+</tr>
+<tr>
+<td><strong>CLI</strong></td>
+<td>Click-based with rich terminal output</td>
+</tr>
+<tr>
+<td><strong>Logging</strong></td>
+<td>Dual-sink — DEBUG → <code>logs/trading_bot.log</code>, INFO → console</td>
+</tr>
+<tr>
+<td><strong>Validation</strong></td>
+<td>Fail-fast input validation before any network call</td>
+</tr>
+<tr>
+<td><strong>Error handling</strong></td>
+<td>API errors, network failures, invalid input — all covered</td>
+</tr>
+<tr>
+<td><strong>Structure</strong></td>
+<td>Clean separation: <code>bot/</code> (client + services) · <code>cli.py</code> (presentation)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="project-structure">Project Structure</h2>
+<pre><code>assignment/
+├── cli.py               # CLI entry-point (Click + Rich)
+├── bot/
+│   ├── __init__.py
+│   ├── config.py        # .env loading, logger factory, constants
+│   ├── client.py        # Low-level API client (HMAC signing, HTTP)
+│   ├── orders.py        # Order service layer (market/limit/stop)
+│   └── validators.py    # Input validation helpers
+├── logs/
+│   └── trading_bot.log  # Auto-generated log file
+├── .env                 # API credentials (not committed)
+├── .gitignore
+├── requirements.txt
+└── README.md
+</code></pre>
+<hr>
+<h2 id="setup">Setup</h2>
+<h3 id="1-prerequisites">1. Prerequisites</h3>
+<ul>
+<li>Python 3.10+</li>
+<li>A <a href="https://testnet.binancefuture.com">Binance Futures Testnet</a> account with API credentials</li>
+</ul>
+<h3 id="2-clone--install">2. Clone &amp; Install</h3>
+<pre><code class="language-bash">git <span class="hljs-built_in">clone</span> &lt;repo-url&gt;
+<span class="hljs-built_in">cd</span> assignment
+
+<span class="hljs-comment"># Create a virtual environment</span>
+python3 -m venv venv
+<span class="hljs-built_in">source</span> venv/bin/activate   <span class="hljs-comment"># macOS/Linux</span>
+<span class="hljs-comment"># venv\Scripts\activate    # Windows</span>
+
+<span class="hljs-comment"># Install dependencies</span>
+pip install -r requirements.txt
+</code></pre>
+<h3 id="3-configure-api-credentials">3. Configure API credentials</h3>
+<p>Create a <code>.env</code> file in the project root:</p>
+<pre><code class="language-env">API_KEY=your_testnet_api_key_here
+SECRET_KEY=your_testnet_secret_key_here
+</code></pre>
+<blockquote>
+<p><strong>Note:</strong> The <code>.env</code> file is git-ignored. Never commit real credentials.</p>
+</blockquote>
+<hr>
+<h2 id="usage">Usage</h2>
+<h3 id="check-the-current-price">Check the current price</h3>
+<pre><code class="language-bash">python3 cli.py price BTCUSDT
+</code></pre>
+<h3 id="place-a-market-order">Place a Market order</h3>
+<pre><code class="language-bash">python3 cli.py order --symbol BTCUSDT --side BUY --<span class="hljs-built_in">type</span> MARKET --quantity 0.001
+</code></pre>
+<h3 id="place-a-limit-order">Place a Limit order</h3>
+<pre><code class="language-bash">python3 cli.py order --symbol ETHUSDT --side SELL --<span class="hljs-built_in">type</span> LIMIT --quantity 0.01 --price 4200
+</code></pre>
+<h3 id="place-a-stop-order-bonus">Place a Stop order <em>(bonus)</em></h3>
+<pre><code class="language-bash">python3 cli.py order --symbol BTCUSDT --side SELL --<span class="hljs-built_in">type</span> STOP \
+    --quantity 0.001 --price 92000 --stop-price 92500
+</code></pre>
+<h3 id="view-help">View help</h3>
+<pre><code class="language-bash">python3 cli.py --<span class="hljs-built_in">help</span>
+python3 cli.py order --<span class="hljs-built_in">help</span>
+</code></pre>
+<hr>
+<h2 id="example-output">Example Output</h2>
+<pre><code>   Order Request
+┌─────────┬────────┐
+│ Symbol  │ BTCUSDT│
+│ Side    │ BUY    │
+│ Type    │ MARKET │
+│ Quantity│ 0.001  │
+└─────────┴────────┘
+
+         Order Response
+┌──────────────┬───────────────┐
+│ Order ID     │ 13096915791   │
+│ Symbol       │ BTCUSDT       │
+│ Side         │ BUY           │
+│ Type         │ MARKET        │
+│ Status       │ NEW           │
+│ Time In Force│ GTC           │
+│ Original Qty │ 0.0010        │
+│ Executed Qty │ 0.0000        │
+│ Working Type │ CONTRACT_PRICE│
+└──────────────┴───────────────┘
+✓ Order placed successfully.
+</code></pre>
+<hr>
+<h2 id="logging">Logging</h2>
+<p>All API activity is logged to <code>logs/trading_bot.log</code> with full request parameters and response bodies at <code>DEBUG</code> level. The console shows <code>INFO</code>-level summaries only.</p>
+<p><strong>Sample log entry:</strong></p>
+<pre><code>2026-05-01 21:17:32 | bot.client         | DEBUG   | POST /fapi/v1/order — params: {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'MARKET', 'quantity': 0.001, ...}
+2026-05-01 21:17:32 | bot.client         | DEBUG   | Response 200: {&quot;orderId&quot;:13096915791,&quot;status&quot;:&quot;NEW&quot;,...}
+2026-05-01 21:17:32 | cli                | INFO    | Order 13096915791 placed — status NEW
+</code></pre>
+<hr>
+<h2 id="assumptions">Assumptions</h2>
+<ol>
+<li><strong>Testnet only</strong> — all API calls target <code>https://testnet.binancefuture.com</code>. No production endpoints are used.</li>
+<li><strong>USDT-M Futures</strong> — the bot uses the <code>/fapi/v1/</code> endpoints (USDT-margined futures).</li>
+<li><strong>Direct REST calls</strong> — uses <code>httpx</code> for HTTP with manual HMAC-SHA256 signing (no <code>python-binance</code> dependency).</li>
+<li><strong>Server-time sync</strong> — the client auto-syncs with the Binance server clock on startup to avoid timestamp-related rejections.</li>
+<li><strong>GTC time-in-force</strong> — Limit and Stop orders default to Good-Til-Cancelled.</li>
+<li><strong>Single-position mode</strong> — the bot uses <code>BOTH</code> position side (Binance default).</li>
+</ol>
+<hr>
+<h2 id="dependencies">Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>httpx</code></td>
+<td>HTTP client with connection pooling</td>
+</tr>
+<tr>
+<td><code>python-dotenv</code></td>
+<td><code>.env</code> file loading</td>
+</tr>
+<tr>
+<td><code>click</code></td>
+<td>CLI framework</td>
+</tr>
+<tr>
+<td><code>rich</code></td>
+<td>Pretty terminal output (tables, panels, colours)</td>
+</tr>
+</tbody>
+</table>
+<p>All listed in <code>requirements.txt</code>. No heavy frameworks required.</p>
+
+            
+            
+        </body>
+        </html>
